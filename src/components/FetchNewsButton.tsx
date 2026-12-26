@@ -15,7 +15,9 @@ export function FetchNewsButton() {
       try {
         setResult(await fetchNews());
       } catch (e) {
-        setError(e instanceof Error ? e.message : "뉴스를 가져오지 못했습니다.");
+        // 프로덕션에서는 서버 오류 메시지가 영어 일반 문구로 바뀌므로 그대로 보여주지 않는다
+        console.error("[fetchNews]", e);
+        setError("뉴스를 가져오지 못했습니다. 로그인 상태를 확인하고 다시 시도해 주세요.");
       }
     });
   };

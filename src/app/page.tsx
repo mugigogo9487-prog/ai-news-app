@@ -5,6 +5,7 @@ import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { getCategories } from "@/lib/categories";
+import { AuthGate } from "@/components/AuthGate";
 import { Header } from "@/components/Header";
 import { FetchNewsButton } from "@/components/FetchNewsButton";
 import { NewsCard } from "@/components/NewsCard";
@@ -19,14 +20,18 @@ export default function Home({ searchParams }: PageProps<"/">) {
     <>
       <Header />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold">AI 뉴스</h1>
-          <FetchNewsButton />
-        </div>
-        <Suspense
-          fallback={<p className="text-zinc-500">뉴스를 불러오는 중…</p>}
-        >
-          <NewsList searchParams={searchParams} />
+        <Suspense fallback={<p className="text-zinc-500">불러오는 중…</p>}>
+          <AuthGate>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <h1 className="text-2xl font-bold">AI 뉴스</h1>
+              <FetchNewsButton />
+            </div>
+            <Suspense
+              fallback={<p className="text-zinc-500">뉴스를 불러오는 중…</p>}
+            >
+              <NewsList searchParams={searchParams} />
+            </Suspense>
+          </AuthGate>
         </Suspense>
       </main>
     </>

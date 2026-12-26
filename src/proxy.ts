@@ -1,11 +1,8 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
-const isPublicRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
-
-// 로그인/회원가입 페이지를 제외한 모든 페이지는 로그인 필요
-export default clerkMiddleware(async (auth, req) => {
-  if (!isPublicRoute(req)) await auth.protect();
-});
+// 여기서는 로그인 정보만 읽는다. 접근 차단은 각 페이지(AuthGate, auth.protect)와
+// 서버 액션에서 직접 한다. 새 페이지나 액션을 만들 때도 반드시 로그인 확인을 넣는다.
+export default clerkMiddleware();
 
 export const config = {
   matcher: [
