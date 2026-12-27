@@ -66,6 +66,7 @@ export async function fetchNews(): Promise<FetchNewsResult> {
         source: item.source,
         url: item.url,
         originalTitle: item.title,
+        author: item.author,
         titleKo: p.titleKo,
         summaryKo: p.summaryKo,
         publishedAt: item.publishedAt,

@@ -19,11 +19,13 @@ export type FeedItem = {
   source: string;
   url: string;
   title: string;
+  author: string | null;
   body: string;
   publishedAt: Date | null;
 };
 
-type CustomItem = { "content:encoded"?: string };
+// 작성자: RSS(TechCrunch)는 creator, Atom(The Verge)은 author에 들어온다
+type CustomItem = { "content:encoded"?: string; author?: string };
 
 const parser = new Parser<Record<string, never>, CustomItem>({
   timeout: 15000,
@@ -63,6 +65,7 @@ export async function fetchFeedItems(): Promise<{ items: FeedItem[]; errors: str
         const url = item.link?.trim();
         const title = item.title ? decodeEntities(item.title).trim() : undefined;
         if (!url || !title) return [];
+        const author = item.creator || item.author;
         const raw = item["content:encoded"] || item.content || item.contentSnippet || item.summary || "";
         const date = item.isoDate ? new Date(item.isoDate) : null;
         return [
@@ -70,6 +73,7 @@ export async function fetchFeedItems(): Promise<{ items: FeedItem[]; errors: str
             source: feed.source,
             url,
             title,
+            author: author ? decodeEntities(author).trim() || null : null,
             body: stripHtml(raw).slice(0, MAX_BODY_CHARS),
             publishedAt: date && !isNaN(date.getTime()) ? date : null,
           },
