@@ -12,6 +12,9 @@ export function Header() {
           <Link href="/" className="text-zinc-600 hover:text-zinc-900">
             뉴스
           </Link>
+          <Link href="/dashboard" className="text-zinc-600 hover:text-zinc-900">
+            대시보드
+          </Link>
           <Link href="/categories" className="text-zinc-600 hover:text-zinc-900">
             카테고리 관리
           </Link>

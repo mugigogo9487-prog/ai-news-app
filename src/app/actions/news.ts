@@ -86,6 +86,7 @@ export async function fetchNews(): Promise<FetchNewsResult> {
   });
 
   revalidatePath("/");
+  revalidatePath("/dashboard");
   return {
     added,
     skipped: unique.length - fresh.length,

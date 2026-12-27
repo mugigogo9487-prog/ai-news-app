@@ -40,7 +40,7 @@ export function NewsCard(props: Props) {
           {props.categoryName ?? "미분류"}
         </span>
         <span className="text-zinc-500">{props.source}</span>
-        {date && <span className="text-zinc-400">· {date}</span>}
+        {date && <span className="text-zinc-500">· {date}</span>}
       </div>
 
       <h2 className="mb-2 text-lg font-semibold leading-snug">{props.titleKo}</h2>
@@ -74,7 +74,7 @@ export function NewsCard(props: Props) {
           {pending ? "저장 중…" : "Notion 저장"}
         </button>
       )}
-      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
     </article>
   );
 }

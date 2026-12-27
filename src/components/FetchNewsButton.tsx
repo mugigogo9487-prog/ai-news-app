@@ -27,13 +27,15 @@ export function FetchNewsButton() {
       <button
         onClick={onClick}
         disabled={pending}
-        className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60"
+        className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60"
       >
         {pending ? "가져오는 중… (최대 1~2분)" : "뉴스 가져오기"}
       </button>
       {result && (
-        <p className="text-sm text-zinc-600">
-          새 뉴스 {result.added}개 추가 · 이미 있음 {result.skipped}개
+        <p role="status" className="text-sm text-zinc-600">
+          {result.added === 0 && result.errors.length === 0
+            ? "새로운 뉴스가 없습니다."
+            : `새 뉴스 ${result.added}개 추가 · 이미 있음 ${result.skipped}개`}
           {result.failed > 0 && ` · 실패 ${result.failed}개`}
         </p>
       )}
@@ -47,7 +49,7 @@ export function FetchNewsButton() {
           </ul>
         </details>
       ) : null}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
     </div>
   );
 }

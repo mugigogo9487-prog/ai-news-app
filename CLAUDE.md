@@ -29,6 +29,7 @@ npm run db:studio  # Drizzle Studio
 ## 코드 구조
 
 - `src/app/page.tsx`: 뉴스 목록과 카테고리 필터(`?category=<id>`, 미분류는 `none`)
+- `src/app/dashboard/page.tsx`: 대시보드. 뉴스 카드 목록, 카테고리 필터와 추가. 화면 기준은 `ui.md`
 - `src/app/categories/page.tsx`: 카테고리 관리
 - `src/app/actions/`: 서버 액션. `news.ts`(수집), `categories.ts`(추가·수정·삭제), `notion.ts`(노션 저장)
 - `src/lib/`: 서버 전용 코드. `rss.ts`(피드), `claude.ts`(번역·요약·분류), `categories.ts`(조회와 기본 카테고리 생성), `notion-mcp.ts`(노션 MCP)

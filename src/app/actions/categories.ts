@@ -39,6 +39,7 @@ async function nameTaken(userId: string, name: string, exceptId?: number) {
 
 function done(): ActionResult {
   revalidatePath("/");
+  revalidatePath("/dashboard");
   revalidatePath("/categories");
   return { ok: true };
 }

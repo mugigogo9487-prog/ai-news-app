@@ -26,6 +26,7 @@ export async function saveToNotion(articleId: number): Promise<SaveToNotionResul
     const url = await saveArticleToNotion({ ...row.article, category: row.categoryName });
     await db.update(articles).set({ notionPageUrl: url }).where(eq(articles.id, articleId));
     revalidatePath("/");
+    revalidatePath("/dashboard");
     return { ok: true, url };
   } catch (e) {
     console.error("[saveToNotion]", e);
