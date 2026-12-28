@@ -10,8 +10,8 @@ import { Header } from "@/components/Header";
 import { FetchNewsButton } from "@/components/FetchNewsButton";
 import { NewsCard } from "@/components/NewsCard";
 
-// "뉴스 가져오기" 서버 액션은 기사 20개를 Claude로 처리하므로 오래 걸릴 수 있음
-export const maxDuration = 300;
+// "뉴스 가져오기" 서버 액션은 외부 피드 응답을 기다린다(피드마다 최대 15초)
+export const maxDuration = 60;
 
 const UNCATEGORIZED = "none";
 

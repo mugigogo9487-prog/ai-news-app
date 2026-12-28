@@ -30,8 +30,10 @@ export const articles = pgTable(
     url: text("url").notNull(),
     originalTitle: text("original_title").notNull(),
     author: text("author"), // 원문 기사 작성자 (피드에 없으면 null)
+    // Claude 번역을 붙이기 전까지는 원문 제목과 원문 요약이 임시로 들어간다
     titleKo: text("title_ko").notNull(),
     summaryKo: text("summary_ko").notNull(),
+    content: text("content"), // 피드가 제공한 본문 텍스트. 나중에 Claude가 처리할 때 쓴다
     publishedAt: timestamp("published_at", { withTimezone: true }),
     categoryId: integer("category_id").references(() => categories.id, {
       onDelete: "set null",

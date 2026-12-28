@@ -11,13 +11,23 @@ import { AuthGate } from "@/components/AuthGate";
 import { FetchNewsButton } from "@/components/FetchNewsButton";
 import { Header } from "@/components/Header";
 import { NewsCard } from "@/components/NewsCard";
+import { Pagination } from "@/components/Pagination";
 
 export const metadata: Metadata = { title: "대시보드 | AI 뉴스 수집기" };
 
-// "뉴스 가져오기" 서버 액션은 기사 20개를 Claude로 처리하므로 오래 걸릴 수 있음
-export const maxDuration = 300;
+// "뉴스 가져오기" 서버 액션은 외부 피드 응답을 기다린다(피드마다 최대 15초)
+export const maxDuration = 60;
 
 const UNCATEGORIZED = "none";
+const PAGE_SIZE = 9;
+
+function dashboardHref(category: string | undefined, page = 1) {
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  return query ? `/dashboard?${query}` : "/dashboard";
+}
 
 export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
@@ -42,7 +52,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
 
 async function NewsList({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   const { userId } = await auth.protect();
-  const { category } = await searchParams;
+  const { category, page: pageParam } = await searchParams;
   const cats = await getCategories(userId);
 
   const tabs = [
@@ -53,14 +63,21 @@ async function NewsList({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   // 없는 카테고리(삭제됨, 잘못된 주소)면 전체를 보여준다
   const selected = tabs.find((t) => t.key === category) ?? tabs[0];
 
+  const where = and(eq(articles.userId, userId), selected.filter);
+  const totalPages = Math.max(1, Math.ceil((await db.$count(articles, where)) / PAGE_SIZE));
+  // 잘못된 값이면 첫 페이지, 범위를 넘으면 마지막 페이지를 보여준다
+  const requested = typeof pageParam === "string" && /^\d+$/.test(pageParam) ? Number(pageParam) : 1;
+  const page = Math.min(Math.max(requested, 1), totalPages);
+
   const rows = await db
     .select({ article: articles, categoryName: categories.name })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
-    .where(and(eq(articles.userId, userId), selected.filter))
+    .where(where)
     // 발행일이 없는 기사는 수집 시각을 기준으로 정렬한다
     .orderBy(desc(sql`coalesce(${articles.publishedAt}, ${articles.createdAt})`), desc(articles.id))
-    .limit(200);
+    .limit(PAGE_SIZE)
+    .offset((page - 1) * PAGE_SIZE);
 
   return (
     <>
@@ -68,7 +85,7 @@ async function NewsList({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
         {tabs.map((t) => (
           <Link
             key={t.key ?? "all"}
-            href={t.key ? `/dashboard?category=${t.key}` : "/dashboard"}
+            href={dashboardHref(t.key)}
             aria-current={t === selected ? "page" : undefined}
             className={`rounded-full border px-3 py-1 text-sm transition ${
               t === selected
@@ -106,6 +123,7 @@ async function NewsList({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
           ))}
         </div>
       )}
+      <Pagination page={page} totalPages={totalPages} hrefFor={(p) => dashboardHref(selected.key, p)} />
     </>
   );
 }
