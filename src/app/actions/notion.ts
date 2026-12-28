@@ -1,7 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
@@ -17,7 +17,7 @@ export async function saveToNotion(articleId: number): Promise<SaveToNotionResul
     .select({ article: articles, categoryName: categories.name })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
-    .where(and(eq(articles.id, articleId), eq(articles.userId, userId)))
+    .where(and(eq(articles.id, articleId), eq(articles.userId, userId), isNotNull(articles.processedAt)))
     .limit(1);
   if (!row) return { ok: false, error: "기사를 찾을 수 없습니다." };
   if (row.article.notionPageUrl) return { ok: true, url: row.article.notionPageUrl };

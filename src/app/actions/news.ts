@@ -1,18 +1,19 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { articles } from "@/db/schema";
+import { claimable } from "@/lib/process-news";
 import { fetchFeedItems } from "@/lib/rss";
 
 export type FetchNewsResult = {
   added: number;
   skipped: number;
+  pending: number; // Claude 처리를 기다리는 기사 수(이전에 실패한 기사 포함)
   errors: string[];
 };
 
-/** 최근 24시간 기사를 피드에서 가져와 저장한다. 번역·요약·분류는 아직 하지 않는다. */
+/** 최근 24시간 기사를 피드에서 가져와 처리 대기 상태로 저장한다. 번역·요약·분류는 /api/process-news가 한다. */
 export async function fetchNews(): Promise<FetchNewsResult> {
   const { userId } = await auth();
   if (!userId) throw new Error("로그인이 필요합니다.");
@@ -40,7 +41,6 @@ export async function fetchNews(): Promise<FetchNewsResult> {
         .returning({ id: articles.id })
     : [];
 
-  revalidatePath("/");
-  revalidatePath("/dashboard");
-  return { added: inserted.length, skipped: items.length - inserted.length, errors };
+  const pending = await db.$count(articles, claimable(userId));
+  return { added: inserted.length, skipped: items.length - inserted.length, pending, errors };
 }

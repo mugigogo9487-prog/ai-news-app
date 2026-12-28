@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { getCategories } from "@/lib/categories";
@@ -63,7 +63,7 @@ async function NewsList({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   // 없는 카테고리(삭제됨, 잘못된 주소)면 전체를 보여준다
   const selected = tabs.find((t) => t.key === category) ?? tabs[0];
 
-  const where = and(eq(articles.userId, userId), selected.filter);
+  const where = and(eq(articles.userId, userId), isNotNull(articles.processedAt), selected.filter);
   const totalPages = Math.max(1, Math.ceil((await db.$count(articles, where)) / PAGE_SIZE));
   // 잘못된 값이면 첫 페이지, 범위를 넘으면 마지막 페이지를 보여준다
   const requested = typeof pageParam === "string" && /^\d+$/.test(pageParam) ? Number(pageParam) : 1;

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
-import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { getCategories } from "@/lib/categories";
@@ -56,7 +56,7 @@ async function NewsList({
     .select({ article: articles, categoryName: categories.name })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
-    .where(and(eq(articles.userId, userId), filter))
+    .where(and(eq(articles.userId, userId), isNotNull(articles.processedAt), filter))
     .orderBy(desc(articles.publishedAt), desc(articles.id))
     .limit(200);
 
