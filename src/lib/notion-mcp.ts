@@ -61,10 +61,19 @@ async function callTool(operation: string, args: Record<string, unknown>) {
   return data;
 }
 
+/** NOTION_DATABASE_ID에서 ID를 읽는다. 데이터베이스 URL을 그대로 넣어도 된다. */
+function getDatabaseId(): string {
+  const value = process.env.NOTION_DATABASE_ID?.trim();
+  if (!value) throw new Error("NOTION_DATABASE_ID 환경변수가 설정되지 않았습니다.");
+  // URL의 ?v= 뒤는 보기(view) ID이므로 떼고, 경로 끝의 32자리 ID만 쓴다
+  const id = value.split(/[?#]/)[0].replaceAll("-", "").match(/[0-9a-f]{32}(?=\/?$)/i)?.[0];
+  if (!id) throw new Error("NOTION_DATABASE_ID에서 데이터베이스 ID를 찾을 수 없습니다. 데이터베이스 URL이나 32자리 ID를 넣어 주세요.");
+  return id;
+}
+
 /** 대상 데이터베이스의 속성 구조를 읽어 둔다 (제목 속성 이름 등). */
 function loadSchema(): Promise<NotionSchema> {
-  const databaseId = process.env.NOTION_DATABASE_ID;
-  if (!databaseId) throw new Error("NOTION_DATABASE_ID 환경변수가 설정되지 않았습니다.");
+  const databaseId = getDatabaseId();
 
   return (async () => {
     const db = await callTool("retrieve-a-database", { database_id: databaseId });
@@ -94,6 +103,7 @@ async function getSchema() {
 
 const CATEGORY_NAMES = ["카테고리", "category", "분류"];
 const SOURCE_NAMES = ["출처", "source", "매체"];
+const SUMMARY_NAMES = ["요약", "summary", "텍스트"];
 
 function findProp(props: Record<string, string>, type: string, names?: string[]) {
   const keys = Object.keys(props).filter((k) => props[k] === type);
@@ -123,13 +133,15 @@ export async function saveArticleToNotion(a: NotionArticle): Promise<string> {
   if (categoryProp && a.category) properties[categoryProp] = { select: { name: a.category } };
   const sourceProp = findProp(props, "select", SOURCE_NAMES);
   if (sourceProp) properties[sourceProp] = { select: { name: a.source } };
+  const summaryProp = findProp(props, "rich_text", SUMMARY_NAMES);
+  if (summaryProp) properties[summaryProp] = { rich_text: [{ text: { content: a.summaryKo.slice(0, 2000) } }] };
   const urlProp = findProp(props, "url");
   if (urlProp) properties[urlProp] = { url: a.url };
   const dateProp = findProp(props, "date");
   if (dateProp && a.publishedAt) properties[dateProp] = { date: { start: a.publishedAt.toISOString() } };
 
   const page = await callTool("post-page", {
-    parent: { database_id: process.env.NOTION_DATABASE_ID },
+    parent: { database_id: getDatabaseId() },
     properties,
     children: [
       {

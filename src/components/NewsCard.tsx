@@ -63,7 +63,7 @@ export function NewsCard(props: Props) {
           rel="noopener noreferrer"
           className="rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-center text-sm font-medium text-green-700"
         >
-          Notion에 저장됨 ✓
+          저장됨
         </a>
       ) : (
         <button
@@ -71,7 +71,7 @@ export function NewsCard(props: Props) {
           disabled={pending}
           className="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100 disabled:opacity-60"
         >
-          {pending ? "저장 중…" : "Notion 저장"}
+          {pending ? "저장 중…" : "뉴스 저장"}
         </button>
       )}
       {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}

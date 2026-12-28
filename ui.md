@@ -128,7 +128,7 @@ Tailwind 기본 팔레트를 쓰고 임의의 색상값(`bg-[#...]`)은 넣지 �
 │ 한국어 요약 …                │
 │                            │
 │ 원문: Original title        │  원문 링크
-│ [       Notion 저장       ] │
+│ [        뉴스 저장        ] │
 └────────────────────────────┘
 ```
 
@@ -146,9 +146,9 @@ Tailwind 기본 팔레트를 쓰고 임의의 색상값(`bg-[#...]`)은 넣지 �
 
 | 노션 저장 상태 | 표시 |
 |---|---|
-| 저장 전 | `Notion 저장` 보조 버튼 |
+| 저장 전 | `뉴스 저장` 보조 버튼 |
 | 저장 중 | `저장 중…`, 버튼 비활성화 |
-| 저장됨 | `Notion에 저장됨 ✓`, 초록색, 노션 페이지로 이동하는 링크 |
+| 저장됨 | `저장됨`, 초록색, 노션 페이지로 이동하는 링크 |
 | 실패 | 버튼을 다시 활성화하고 아래에 `text-xs text-red-600`으로 오류 표시 |
 
 ## 7. 버튼과 입력창
@@ -157,7 +157,7 @@ Tailwind 기본 팔레트를 쓰고 임의의 색상값(`bg-[#...]`)은 넣지 �
 |---|---|---|
 | 대표 | `rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700` | 뉴스 가져오기. 한 화면에 하나만 |
 | 기본 | `rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700` | 추가, 수정, 로그인, 다시 시도 |
-| 보조 | `rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100` | Notion 저장, 취소 |
+| 보조 | `rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium hover:bg-zinc-100` | 뉴스 저장, 취소 |
 | 삭제 | `text-sm text-red-600 hover:underline` | 카테고리 삭제 |
 | 입력창 | `rounded-lg border border-zinc-300 px-3 py-2 text-sm` | 모든 텍스트 입력 |
 

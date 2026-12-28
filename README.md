@@ -22,7 +22,7 @@ cp .env.example .env.local
 | `DATABASE_URL` | [Neon 콘솔](https://console.neon.tech) → 프로젝트 생성 → Connection string |
 | `ANTHROPIC_API_KEY` | [Claude Console](https://platform.claude.com) → API Keys |
 | `NOTION_TOKEN` | [Notion Integrations](https://www.notion.so/profile/integrations) → 새 Internal Integration |
-| `NOTION_DATABASE_ID` | 저장할 Notion 데이터베이스 URL의 32자리 ID |
+| `NOTION_DATABASE_ID` | 저장할 Notion 데이터베이스의 URL 또는 URL의 32자리 ID |
 
 ### 2. Notion 데이터베이스 준비
 
@@ -33,6 +33,7 @@ cp .env.example .env.local
    | (제목 속성, 이름은 자유) | Title |
    | `카테고리` | Select |
    | `출처` | Select |
+   | `요약` 또는 `텍스트` | Text |
    | (아무 이름) | URL |
    | (아무 이름) | Date |
 
